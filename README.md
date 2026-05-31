@@ -20,19 +20,20 @@ Point at any GraphQL or REST API. Ask questions in natural language. The agent f
 
 ```bash
 # Direct run (no clone needed)
-OPENAI_API_KEY=your_key uvx --from git+https://github.com/agoda-com/api-agent api-agent
+OPENAI_API_KEY=your_key uvx --from git+https://github.com/king-tiger-j/api-agent api-agent
 
 # Or clone & run
-git clone https://github.com/agoda-com/api-agent.git && cd api-agent
+git clone https://github.com/king-tiger-j/api-agent.git && cd api-agent
 uv sync && OPENAI_API_KEY=your_key uv run api-agent
 
 # Or Docker
-git clone https://github.com/agoda-com/api-agent
+git clone https://github.com/king-tiger-j/api-agent
 docker build -t api-agent .
 docker run -p 3000:3000 -e OPENAI_API_KEY=your_key api-agent
 ```
 
 **2. Add to any MCP client:**
+
 ```json
 {
   "mcpServers": {
@@ -48,15 +49,17 @@ docker run -p 3000:3000 -e OPENAI_API_KEY=your_key api-agent
 ```
 
 **3. Ask questions:**
-- *"Show characters from Earth, only alive ones, group by species"*
-- *"Top 10 characters by episode count"*
-- *"Compare alive vs dead by species, only species with 10+ characters"*
+
+- _"Show characters from Earth, only alive ones, group by species"_
+- _"Top 10 characters by episode count"_
+- _"Compare alive vs dead by species, only species with 10+ characters"_
 
 That's it. Agent introspects schema, generates queries, runs SQL post-processing.
 
 ## More Examples
 
 **REST API (Petstore — OpenAPI 3.x):**
+
 ```json
 {
   "mcpServers": {
@@ -72,6 +75,7 @@ That's it. Agent introspects schema, generates queries, runs SQL post-processing
 ```
 
 **REST API (Petstore — Swagger 2.0):**
+
 ```json
 {
   "mcpServers": {
@@ -87,6 +91,7 @@ That's it. Agent introspects schema, generates queries, runs SQL post-processing
 ```
 
 **Your own API with auth:**
+
 ```json
 {
   "mcpServers": {
@@ -108,22 +113,23 @@ That's it. Agent introspects schema, generates queries, runs SQL post-processing
 
 ### Headers
 
-| Header                 | Required | Description                                                |
-| ---------------------- | -------- | ---------------------------------------------------------- |
-| `X-Target-URL`         | Yes      | GraphQL endpoint OR OpenAPI/Swagger spec URL (3.x and 2.0) |
-| `X-API-Type`           | Yes      | `graphql` or `rest`                                        |
-| `X-Target-Headers`     | No       | JSON auth headers, e.g. `{"Authorization": "Bearer xxx"}`  |
-| `X-API-Name`           | No       | Override tool name prefix (default: auto-generated)        |
-| `X-Base-URL`           | No       | Override base URL for REST API calls                       |
+| Header                 | Required | Description                                                                                 |
+| ---------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `X-Target-URL`         | Yes      | GraphQL endpoint OR OpenAPI/Swagger spec URL (3.x and 2.0)                                  |
+| `X-API-Type`           | Yes      | `graphql` or `rest`                                                                         |
+| `X-Target-Headers`     | No       | JSON auth headers, e.g. `{"Authorization": "Bearer xxx"}`                                   |
+| `X-API-Name`           | No       | Override tool name prefix (default: auto-generated)                                         |
+| `X-Base-URL`           | No       | Override base URL for REST API calls                                                        |
 | `X-Allow-Unsafe-Paths` | No       | Header string containing JSON array of `fnmatch` globs (`*`, `?`) for POST/PUT/DELETE/PATCH |
-| `X-Poll-Paths`         | No       | Header string containing JSON array of polling path patterns (enables poll tool) |
-| `X-Include-Result`     | No       | Include full uncapped `result` field in output             |
+| `X-Poll-Paths`         | No       | Header string containing JSON array of polling path patterns (enables poll tool)            |
+| `X-Include-Result`     | No       | Include full uncapped `result` field in output                                              |
 
 #### Header value examples
 
 `X-Allow-Unsafe-Paths` and `X-Poll-Paths` use the same escaping format: JSON array encoded as a header string.
 
 **MCP config (JSON):**
+
 ```json
 {
   "headers": {
@@ -134,17 +140,20 @@ That's it. Agent introspects schema, generates queries, runs SQL post-processing
 ```
 
 **`X-Allow-Unsafe-Paths` pattern examples:**
+
 - `"/search"` exact path
 - `"/api/*/query"` one wildcard segment
 - `"/jobs/*"` any suffix under `/jobs/`
 
 **`X-Poll-Paths` pattern examples:**
+
 - `"/search"` exact polling path
 - `"/trips/*/status"` wildcard polling path
 
 `X-Poll-Paths` enables polling guidance/tooling; `X-Allow-Unsafe-Paths` controls unsafe method allowlist.
 
 **Escaping quick check (same for both headers):**
+
 - wrong: `"X-Allow-Unsafe-Paths": "["/search"]"`
 - right: `"X-Allow-Unsafe-Paths": "[\"/search\"]"`
 
@@ -161,9 +170,9 @@ Tool names auto-generated from URL (e.g., `example_query`). Override with `X-API
 
 **Recipe tools** (dynamic, added as recipes are learned):
 
-| Tool               | Input                              | Output |
-| ------------------ | ---------------------------------- | ------ |
-| `r_{recipe_slug}`  | flat recipe-specific params, `return_directly` (bool) | CSV or `{ok, data, executed_queries/calls}` |
+| Tool              | Input                                                 | Output                                      |
+| ----------------- | ----------------------------------------------------- | ------------------------------------------- |
+| `r_{recipe_slug}` | flat recipe-specific params, `return_directly` (bool) | CSV or `{ok, data, executed_queries/calls}` |
 
 Cached pipelines, no LLM reasoning. Appear after successful queries. Clients notified via `tools/list_changed`.
 
@@ -280,7 +289,7 @@ Recipes auto-expire on schema changes. Disable with `API_AGENT_ENABLE_RECIPES=fa
 ## Development
 
 ```bash
-git clone https://github.com/agoda-com/api-agent.git
+git clone https://github.com/king-tiger-j/api-agent.git
 cd api-agent
 uv sync --group dev
 uv run pytest tests/ -v      # Tests

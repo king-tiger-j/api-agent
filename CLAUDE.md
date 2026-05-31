@@ -5,18 +5,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 **Setup:**
+
 ```bash
 uv sync --group dev
 ```
 
 **Run server:**
+
 ```bash
 uv run api-agent                    # Local dev
-# Or direct (no clone): uvx --from git+https://github.com/agoda-com/api-agent api-agent
+# Or direct (no clone): uvx --from git+https://github.com/king-tiger-j/api-agent api-agent
 # Server starts on http://localhost:3000/mcp
 ```
 
 **Tests:**
+
 ```bash
 uv run pytest tests/ -v              # All tests
 uv run pytest tests/test_foo.py -v   # Single test file
@@ -24,6 +27,7 @@ uv run pytest tests/test_foo.py::test_bar -v  # Single test
 ```
 
 **Linting & Formatting:**
+
 ```bash
 uv run ruff check api_agent/
 uv run ruff check --fix api_agent/   # Auto-fix
@@ -32,6 +36,7 @@ uv run ty check                      # Type check
 ```
 
 **Docker:**
+
 ```bash
 docker build -t api-agent .
 docker run -p 3000:3000 -e OPENAI_API_KEY="..." api-agent
@@ -57,7 +62,7 @@ docker run -p 3000:3000 -e OPENAI_API_KEY="..." api-agent
 ### Key Modules
 
 - **api_agent/**: Main package
-  - **__main__.py**: Entry point, creates FastMCP app w/ middleware
+  - ****main**.py**: Entry point, creates FastMCP app w/ middleware
   - **config.py**: Settings via `pydantic-settings` (env vars w/ `API_AGENT_` prefix)
   - **context.py**: Header parsing → `RequestContext`, tool name generation
   - **middleware.py**: Dynamic tool naming per session
@@ -94,6 +99,7 @@ docker run -p 3000:3000 -e OPENAI_API_KEY="..." api-agent
 ### Context Management
 
 All outputs capped at ~32k chars (`MAX_TOOL_RESPONSE_CHARS`) to prevent LLM overflow:
+
 - **Query results**: Truncate by char count, show complete rows that fit
 - **Schema**: Truncate large schemas, use `search_schema()` for exploration
 - **Single objects**: Return DuckDB schema summary instead of full data
@@ -103,6 +109,7 @@ Agents use **ContextVar** for request isolation: `_graphql_queries`, `_query_res
 ### Tool Naming
 
 Tools have internal names (`_query`, `_execute`) transformed by middleware per session:
+
 - **Format**: `{prefix}_query`, `{prefix}_execute` — prefix from hostname or `X-API-Name` header
 - Skips generic parts: TLDs, `api`, `qa`, `dev`, `internal`
 - **Recipe tools**: `r_{slug}` (not API-specific), max 60 chars; `send_tool_list_changed()` notifies clients
@@ -115,6 +122,7 @@ Tools have internal names (`_query`, `_execute`) transformed by middleware per s
 ### Polling (REST only)
 
 Set `X-Poll-Paths` header to enable `poll_until_done` tool:
+
 - Auto-increments `polling.count` in body between polls
 - Checks `done_field` (dot-path like `"status"`, `"trips.0.isCompleted"`) against `done_value`
 - Max 20 polls (configurable), default 3s delay
@@ -135,6 +143,7 @@ Query → Agent executes → Extractor LLM → Recipe stored → MCP tool `r_{na
 ## After Code Changes
 
 Always run before marking task complete:
+
 ```bash
 uv run ruff check --fix api_agent/  # Lint + auto-fix
 uv run ruff format api_agent/        # Format
